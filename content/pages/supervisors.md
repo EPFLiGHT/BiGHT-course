@@ -219,3 +219,28 @@ PhD student working on information retrieval, RAG and reasoning, mainly for medi
 - Multi-hop and long-document reasoning
 - LLM agents
 - Medical AI
+
+## Tim Arni
+
+<img class="supervisor-photo" src="https://static.wixstatic.com/media/b021a1_a85424eca87d4953b32455d812f9fc88~mv2.png/v1/fill/w_214,h_228,fp_0.42_0.28,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Tim%20Arni.png" alt="Tim Arni">
+
+### Role
+
+ML Research Engineer
+
+### About
+
+Working on integrating LLMs into real-world clinical workflows and evaluating them in clinical settings. Open to supervising individual or group MSc semester projects and theses.
+
+### Open research projects
+
+- **MOOVE Clippy I:** Designing and developing an EHR-integrated clinical decision support tool that embeds LLMs into emergency department workflows at major Swiss hospitals to reduce low-value care, as part of the <a href="https://www.chuv.ch/en/bdsc/research-project/web_rpr_43/meduse-medical-large-language-model-for-reducing-resource-overuse-in-the-emergency-department" target="_blank" rel="noopener noreferrer">MED.USE</a> study.
+- **MOOVE Clippy II:** Designing and developing an EHR-integrated clinical decision support tool that brings LLMs to the point of care, in collaboration with the Tanzanian Ministry of Health.
+- **MOOVE clinical evaluation:** Evaluating LLM-based clinical decision support in low-resource settings through MOOVE, a clinical LLM-validation initiative. The project covers clinical safety assessment, exploratory data analysis and statistical analysis of the results.
+
+### Technical interests
+
+- Implementation science for clinical AI
+- Human-AI interaction in healthcare
+- Responsible AI
+- LLM evaluation and clinical safety
