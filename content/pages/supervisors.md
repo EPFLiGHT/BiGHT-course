@@ -157,6 +157,8 @@ I work on efficient and reliable machine learning. I study when and why methods 
 
 <img class="supervisor-photo" src="../assets/brand/images/xavier-theimer-lienhard.png" alt="Xavier Theimer-Lienhard">
 
+Please directly email him at <a href="mailto:xavier.theimer-lienhard@epfl.ch" target="_blank">xavier.theimer-lienhard@epfl.ch</a>
+
 ### Role
 
 <a href="https://xaviertheimerlienhard.com/" target="_blank" rel="noopener noreferrer">PhD</a> student, <a href="https://epflight.github.io/Meditron/" target="_blank" rel="noopener noreferrer">Meditron</a> Lead
