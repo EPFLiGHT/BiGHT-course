@@ -22,6 +22,8 @@ engineering_lecture: "Governing What You Cannot Fully Understand"
 
 **Block focus:** Design, evaluate, and deploy AI systems that are safe, effective, and ready for real-world use.
 
+Link to the [study protocol](https://www.preprints.org/manuscript/202407.2455)
+
 ## Learning Objectives
 
 After this lecture, you should be able to:
