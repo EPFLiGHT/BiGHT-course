@@ -10,6 +10,8 @@ theme: "Advice at the Wrong Time"
 context_lecture: "Why Doctors Ignore Good Advice"
 slides_pdf: "slides/BiGHT-W8.pdf"
 engineering_lecture: "Integration Without Interruption"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/1ow7D8heUJPDyq2bbBnSrshSSH1_fxeBFw1xBprF3rcU/edit?usp=sharing"
 ---
 
 ## Overview

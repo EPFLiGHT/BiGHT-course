@@ -10,6 +10,8 @@ theme: "Causal Evidence in Practice"
 context_lecture: "Plausible ≠ Proven"
 slides_pdf: "slides/BiGHT-W10.pdf"
 engineering_lecture: "Causal Inference"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/1dEJed2snIWfABOPSbyQqipsBriZ1m3JLNrdih2aPeKA/edit?usp=sharing"
 ---
 
 ## Overview

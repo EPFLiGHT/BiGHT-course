@@ -10,6 +10,8 @@ theme: "Models Without Patients"
 context_lecture: "The Machine That Was Right and Was Never Used"
 slides_pdf: "slides/BiGHT-W5.pdf"
 engineering_lecture: "From Technological Implementation to Clinical Use"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/1mtzO7lM_671dHh7Si7A6lNoPNocDSeT_4C8tjIMQvN0/edit?usp=sharing"
 ---
 
 ## Overview

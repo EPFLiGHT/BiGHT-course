@@ -10,6 +10,8 @@ theme: "Inequitable Inaccuracy"
 context_lecture: "Tutti Fratelli: The Principles That Created a Movement"
 slides_pdf: "slides/BiGHT-W1.pdf"
 engineering_lecture: "Course Logistics"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/1ypNIMOmttT3iHddCa-cWmUORUGcGoiCiS8kd9P1gdH4/edit?usp=sharing"
 ---
 
 ## Overview

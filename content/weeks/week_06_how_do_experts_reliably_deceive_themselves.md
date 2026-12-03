@@ -10,6 +10,8 @@ theme: "Reasoning Against Ourselves"
 context_lecture: "The Confident Fool: How Expertise Breeds Error"
 slides_pdf: "slides/BiGHT-W6.pdf"
 engineering_lecture: "Debiasing the Machine"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/1CiI-bbEsDCDnGB5tybebdF5u2iyT_nS6t3aGnsRTNGc/edit?usp=sharing"
 ---
 
 ## Overview

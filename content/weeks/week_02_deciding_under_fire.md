@@ -12,6 +12,8 @@ slides_pdf: "slides/BiGHT-W2.pdf"
 engineering_lecture: "Building for Broken Environments"
 resource_1_label: "Mock Quiz (PDF)"
 resource_1_file: "resources/mock_quiz.pdf"
+resource_2_label: "Google Slides"
+resource_2_file: "https://docs.google.com/presentation/d/1UTI5KbdIeweQ6E5Ju84WuA0ongFk3j6CIjGQwUppL8U/edit?usp=sharing"
 ---
 
 ## Overview
