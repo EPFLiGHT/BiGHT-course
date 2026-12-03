@@ -5,9 +5,14 @@ nav_title: "Changelog"
 page_heading: "Changelog"
 sidebar_group: "Course"
 order: 1
-last_edited: "2026-11-06"
-change_note: "Improved course navigation and weekly materials."
+last_edited: "2026-12-03"
+change_note: "Added Google Slides links and improved the table of contents."
 ---
+
+## 03/12/2026
+
+- Added Google Slides links for Weeks 1–8 and 10–12 alongside the PDF slides.
+- Small improvement of UI.
 
 ## 06/11/2026
 

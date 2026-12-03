@@ -10,6 +10,8 @@ theme: "Designing for Failure"
 context_lecture: "Proven ≠ Trustworthy or Ethical"
 slides_pdf: "slides/BiGHT-W11.pdf"
 engineering_lecture: "Uncertainty as Architecture"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/1blBIz4HiTYYVmGV7SUkimJQSZyb2oqlQQvdMxX2jIkc/edit?usp=sharing"
 ---
 
 ## Overview

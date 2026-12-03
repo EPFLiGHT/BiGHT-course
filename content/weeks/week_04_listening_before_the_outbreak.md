@@ -10,6 +10,8 @@ theme: "Building at the Speed of Infection"
 context_lecture: "Ebola: Engineering Trust"
 slides_pdf: "slides/BiGHT-W4.pdf"
 engineering_lecture: "Listening to the World: Epidemic Intelligence at Scale"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/1jb5_-AKT3OtgMPkCKt6fIQqm-uloUvzM6LkBOEeb7Go/edit?usp=sharing"
 ---
 
 ## Overview

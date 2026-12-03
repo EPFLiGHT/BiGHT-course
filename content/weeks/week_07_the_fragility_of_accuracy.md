@@ -10,6 +10,8 @@ theme: "The Fragility of Accuracy"
 context_lecture: "How We Learned to Count What We Were Losing"
 slides_pdf: "slides/BiGHT-W7.pdf"
 engineering_lecture: "When 99% Accuracy Is Dangerous"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/1AHkOVzb4EUzaFKRE3HEtAI8Bo6741L85ZGp1RMybPi0/edit?usp=sharing"
 ---
 
 ## Overview

@@ -10,6 +10,8 @@ theme: "The Last Mile"
 context_lecture: "Care at the Fringe: Community Medicine"
 slides_pdf: "slides/BiGHT-W3.pdf"
 engineering_lecture: "The Last Mile: Getting Intelligence to the Edge"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/1Eb5-VIVOiTse7OsWp3r9rGgui8MBZ0Fs2xiiuhtT26U/edit?usp=sharing"
 ---
 
 ## Overview

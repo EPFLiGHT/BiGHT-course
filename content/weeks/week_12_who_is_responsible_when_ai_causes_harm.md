@@ -10,6 +10,8 @@ theme: "Responsibility in Clinical AI"
 context_lecture: "First, Do No Harm - Then, Prove It"
 slides_pdf: "slides/BiGHT-W12.pdf"
 engineering_lecture: "Governing What You Cannot Fully Understand"
+resource_1_label: "Google Slides"
+resource_1_file: "https://docs.google.com/presentation/d/17bs4GqDnszTDfAZT8zacpt62saCQfCuZQD3Xci9viZw/edit?usp=sharing"
 ---
 
 ## Overview
