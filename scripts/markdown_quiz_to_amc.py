@@ -363,6 +363,8 @@ def amc_lines(
         # The groups below still shuffle questions within each category.
         "ShuffleQuestions: 0",
         f"LaTeX-BeginDocument: {BOX_DIMENSIONS}",
+        # Math in questions uses AMC's [[$...$]] syntax; \mathbb etc. need these.
+        r"LaTeX-Preambule: \usepackage{amsmath,amssymb}",
     ]
     if random_seed is not None:
         lines.append(f"RandomSeed: {random_seed}")
