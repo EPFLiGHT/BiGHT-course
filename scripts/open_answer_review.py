@@ -336,8 +336,12 @@ def apply(args: argparse.Namespace) -> None:
 
         def point(corner: int, toward: int, inset: float = 0.15) -> fitz.Point:
             (x1, y1), (x2, y2) = corners[corner], corners[toward]
-            return fitz.Point(
-                (x1 + (x2 - x1) * inset) * sx, (y1 + (y2 - y1) * inset) * sy
+            # AMC's positions are on the page as displayed; scanners often store
+            # pages rotated (e.g. /Rotate 180), so map back to the page's own
+            # coordinates before drawing.
+            return (
+                fitz.Point((x1 + (x2 - x1) * inset) * sx, (y1 + (y2 - y1) * inset) * sy)
+                * page.derotation_matrix
             )
 
         # Corners run 1 top-left, 2 top-right, 3 bottom-right, 4 bottom-left.
