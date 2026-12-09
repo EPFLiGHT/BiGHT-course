@@ -12,6 +12,8 @@ Workflow, after a first ``amc_grade_scan.py`` pass has registered the scans:
    enters the final grade, saved at once to ``grades.csv``.
 4. ``apply``: write the grades as AMC tick overrides and draw a cross in the
    chosen box on a copy of the scan PDF, then re-run the grading pass on it.
+5. ``stamp-comments``: after that final pass, print each grader comment in the
+   margin of the student's feedback PDF (results/pdfs) and in the Moodle ZIP.
 
 Run: .venv/bin/python scripts/open_answer_review.py <command> --help
 """
@@ -20,11 +22,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 import secrets
 import sqlite3
 import struct
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -160,7 +164,7 @@ textarea{width:100%;height:60px} select{font-size:14px}
 <div class="muted">Transcription</div><div class="box" id="trans"></div>
 <div class="muted">Your grade (keys 0/1/2, arrows to move)</div>
 <div class="grades"><button data-g="0">0</button><button data-g="1">1</button><button data-g="2">2</button></div>
-<div class="muted">Comment (optional)</div><textarea id="comment"></textarea>
+<div class="muted">Comment (optional, printed on the student's feedback PDF)</div><textarea id="comment"></textarea>
 <div class="muted" id="saved"></div></div><script>
 let items=[],view=[],i=0;
 const $=id=>document.getElementById(id);
@@ -356,6 +360,81 @@ def apply(args: argparse.Namespace) -> None:
     print(f"{len(grades)} grades -> {args.overrides} and crosses -> {args.out_scan}")
 
 
+# --- stamp-comments ----------------------------------------------------------
+
+
+def stamp_comments(args: argparse.Namespace) -> None:
+    import fitz
+
+    db = connect(args.project)
+    sciper = {r["Copie"]: r["SCIPER"] for r in read_csv(args.results / "sciper.csv")}
+    pages = {
+        (r["copy"], r["question"]): int(r["page"])
+        for r in read_csv(args.review / "manifest.csv")
+    }
+    done_path = args.review / "stamped.json"
+    done = set(json.loads(done_path.read_text())) if done_path.exists() else set()
+    replaced: dict[str, bytes] = {}  # sha256 of the unstamped PDF -> stamped bytes
+
+    for g in read_csv(args.review / "grades.csv"):
+        comment = g.get("comment", "").strip()
+        if not comment:
+            continue
+        pdf_path = args.results / "pdfs" / f"{sciper[g['copy']]}.pdf"
+        original = pdf_path.read_bytes()
+        digest = hashlib.sha256(original).hexdigest()
+        if digest in done:  # already stamped by an earlier run
+            continue
+        page_number = pages[(g["copy"], g["question"])]
+        qid = question_number(db, g["question"])
+        points = db.execute(
+            "SELECT x, y FROM capture_position WHERE type = 2 AND zoneid IN (SELECT zoneid "
+            "FROM capture_zone WHERE type = 4 AND student = ? AND page = ? AND id_a = ?)",
+            (int(g["copy"]), page_number, qid),
+        ).fetchall()
+        src = db.execute(
+            "SELECT src FROM capture_page WHERE student = ? AND page = ?",
+            (int(g["copy"]), page_number),
+        ).fetchone()[0]
+        width, _ = png_size(scan_image(args.project, src))
+        doc = fitz.open(stream=original, filetype="pdf")
+        page = doc[page_number - 1]
+        scale = page.rect.width / width
+        # Right margin, level with the question's score boxes.
+        # Below AMC's own score label, clear of the answer frame.
+        left = max(x for x, _ in points) * scale + 12
+        top = max(y for _, y in points) * scale + 22
+        box = fitz.Rect(left, top, page.rect.width - 6, page.rect.height - 20)
+        text = f"Comment: {comment}"
+        for size in (8, 7, 6, 5):
+            shape = page.new_shape()
+            if shape.insert_textbox(box, text, fontsize=size, color=(0.8, 0, 0)) >= 0:
+                shape.commit()
+                break
+        else:
+            raise SystemExit(f"Comment too long for the margin: copy {g['copy']}")
+        stamped = doc.tobytes(garbage=3, deflate=True)
+        pdf_path.write_bytes(stamped)
+        replaced[digest] = stamped
+        done.add(hashlib.sha256(stamped).hexdigest())
+
+    # The Moodle ZIP holds the same PDFs under Moodle folder names: replace the
+    # entries whose bytes match an unstamped PDF.
+    zip_path = args.results / "moodle" / f"quiz{args.quiz_number}_feedback.zip"
+    if replaced and zip_path.exists():
+        with zipfile.ZipFile(zip_path) as source:
+            entries = [(info, source.read(info)) for info in source.infolist()]
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as target:
+            for info, data in entries:
+                target.writestr(
+                    info, replaced.get(hashlib.sha256(data).hexdigest(), data)
+                )
+    done_path.write_text(json.dumps(sorted(done)))
+    print(
+        f"{len(replaced)} comments stamped in {args.results / 'pdfs'} and {zip_path.name}"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -384,6 +463,18 @@ def main() -> None:
         "--overrides", type=Path, required=True, help="tick_overrides.csv to update."
     )
     p.set_defaults(func=apply)
+
+    p = sub.add_parser(
+        "stamp-comments",
+        help="Print grader comments on the feedback PDFs and Moodle ZIP.",
+    )
+    p.add_argument(
+        "--project", type=Path, required=True, help="AMC project of the final pass."
+    )
+    p.add_argument("--review", **common["--review"])
+    p.add_argument("--results", type=Path, required=True, help="Quiz results folder.")
+    p.add_argument("--quiz-number", required=True)
+    p.set_defaults(func=stamp_comments)
 
     args = parser.parse_args()
     args.func(args)
