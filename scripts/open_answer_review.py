@@ -288,6 +288,26 @@ def serve(args: argparse.Namespace) -> None:
 # --- apply -----------------------------------------------------------------
 
 
+def amc_image_flipped(page, amc_png: Path) -> bool:
+    """True if AMC's image of this page is the displayed page turned 180°.
+
+    Scanners sometimes store a page upside down without a rotation flag; AMC
+    detects it and works on the image turned the right way up, so its box
+    positions are then mirrored relative to the page as displayed.
+    """
+    import fitz
+    from PIL import Image, ImageChops, ImageStat
+
+    pix = page.get_pixmap(dpi=30, colorspace=fitz.csGRAY)
+    shown = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+    amc = Image.open(amc_png).convert("L").resize(shown.size)
+
+    def distance(image: Image.Image) -> float:
+        return ImageStat.Stat(ImageChops.difference(shown, image)).mean[0]
+
+    return distance(amc.rotate(180)) < distance(amc)
+
+
 def apply(args: argparse.Namespace) -> None:
     import fitz
 
@@ -334,15 +354,17 @@ def apply(args: argparse.Namespace) -> None:
         sx, sy = page.rect.width / width, page.rect.height / height
         crossed[index] = round(width / page.rect.width * 72)  # scan resolution, dpi
 
+        flipped = amc_image_flipped(page, scan_image(args.project, src))
+
         def point(corner: int, toward: int, inset: float = 0.15) -> fitz.Point:
             (x1, y1), (x2, y2) = corners[corner], corners[toward]
-            # AMC's positions are on the page as displayed; scanners often store
-            # pages rotated (e.g. /Rotate 180), so map back to the page's own
+            x, y = x1 + (x2 - x1) * inset, y1 + (y2 - y1) * inset
+            if flipped:  # AMC turned an upside-down scan the right way up
+                x, y = width - x, height - y
+            # Positions are now on the page as displayed; pages can be stored
+            # rotated (e.g. /Rotate 180), so map back to the page's own
             # coordinates before drawing.
-            return (
-                fitz.Point((x1 + (x2 - x1) * inset) * sx, (y1 + (y2 - y1) * inset) * sy)
-                * page.derotation_matrix
-            )
+            return fitz.Point(x * sx, y * sy) * page.derotation_matrix
 
         # Corners run 1 top-left, 2 top-right, 3 bottom-right, 4 bottom-left.
         for a, b in ((1, 3), (2, 4)):
@@ -380,43 +402,51 @@ def stamp_comments(args: argparse.Namespace) -> None:
     done = set(json.loads(done_path.read_text())) if done_path.exists() else set()
     replaced: dict[str, bytes] = {}  # sha256 of the unstamped PDF -> stamped bytes
 
+    # A student can have comments on several questions: stamp all of them on
+    # their PDF at once.
+    comments: dict[str, list[dict[str, str]]] = {}
     for g in read_csv(args.review / "grades.csv"):
-        comment = g.get("comment", "").strip()
-        if not comment:
-            continue
-        pdf_path = args.results / "pdfs" / f"{sciper[g['copy']]}.pdf"
+        if g.get("comment", "").strip():
+            comments.setdefault(g["copy"], []).append(g)
+
+    for copy, rows in comments.items():
+        pdf_path = args.results / "pdfs" / f"{sciper[copy]}.pdf"
         original = pdf_path.read_bytes()
         digest = hashlib.sha256(original).hexdigest()
         if digest in done:  # already stamped by an earlier run
             continue
-        page_number = pages[(g["copy"], g["question"])]
-        qid = question_number(db, g["question"])
-        points = db.execute(
-            "SELECT x, y FROM capture_position WHERE type = 2 AND zoneid IN (SELECT zoneid "
-            "FROM capture_zone WHERE type = 4 AND student = ? AND page = ? AND id_a = ?)",
-            (int(g["copy"]), page_number, qid),
-        ).fetchall()
-        src = db.execute(
-            "SELECT src FROM capture_page WHERE student = ? AND page = ?",
-            (int(g["copy"]), page_number),
-        ).fetchone()[0]
-        width, _ = png_size(scan_image(args.project, src))
         doc = fitz.open(stream=original, filetype="pdf")
-        page = doc[page_number - 1]
-        scale = page.rect.width / width
-        # Right margin, level with the question's score boxes.
-        # Below AMC's own score label, clear of the answer frame.
-        left = max(x for x, _ in points) * scale + 12
-        top = max(y for _, y in points) * scale + 22
-        box = fitz.Rect(left, top, page.rect.width - 6, page.rect.height - 20)
-        text = f"Comment: {comment}"
-        for size in (8, 7, 6, 5):
-            shape = page.new_shape()
-            if shape.insert_textbox(box, text, fontsize=size, color=(0.8, 0, 0)) >= 0:
-                shape.commit()
-                break
-        else:
-            raise SystemExit(f"Comment too long for the margin: copy {g['copy']}")
+        for g in rows:
+            page_number = pages[(copy, g["question"])]
+            points = db.execute(
+                "SELECT x, y FROM capture_position WHERE type = 2 AND zoneid IN (SELECT "
+                "zoneid FROM capture_zone WHERE type = 4 AND student = ? AND page = ? "
+                "AND id_a = ?)",
+                (int(copy), page_number, question_number(db, g["question"])),
+            ).fetchall()
+            src = db.execute(
+                "SELECT src FROM capture_page WHERE student = ? AND page = ?",
+                (int(copy), page_number),
+            ).fetchone()[0]
+            width, _ = png_size(scan_image(args.project, src))
+            page = doc[page_number - 1]
+            scale = page.rect.width / width
+            # Right margin, below AMC's own score label for this question and
+            # clear of the answer frame.
+            left = max(x for x, _ in points) * scale + 12
+            top = max(y for _, y in points) * scale + 22
+            box = fitz.Rect(left, top, page.rect.width - 6, page.rect.height - 20)
+            text = f"Comment: {g['comment'].strip()}"
+            for size in (8, 7, 6, 5):
+                shape = page.new_shape()
+                if (
+                    shape.insert_textbox(box, text, fontsize=size, color=(0.8, 0, 0))
+                    >= 0
+                ):
+                    shape.commit()
+                    break
+            else:
+                raise SystemExit(f"Comment too long for the margin: copy {copy}")
         stamped = doc.tobytes(garbage=3, deflate=True)
         pdf_path.write_bytes(stamped)
         replaced[digest] = stamped
@@ -434,8 +464,17 @@ def stamp_comments(args: argparse.Namespace) -> None:
                     info, replaced.get(hashlib.sha256(data).hexdigest(), data)
                 )
     done_path.write_text(json.dumps(sorted(done)))
+    stamped_comments = sum(
+        len(rows)
+        for copy, rows in comments.items()
+        if hashlib.sha256(
+            (args.results / "pdfs" / f"{sciper[copy]}.pdf").read_bytes()
+        ).hexdigest()
+        in done
+    )
     print(
-        f"{len(replaced)} comments stamped in {args.results / 'pdfs'} and {zip_path.name}"
+        f"{len(replaced)} PDFs stamped now; {stamped_comments} comments in place "
+        f"in {args.results / 'pdfs'} and {zip_path.name}"
     )
 
 
