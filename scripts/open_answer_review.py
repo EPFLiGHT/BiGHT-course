@@ -13,7 +13,8 @@ Workflow, after a first ``amc_grade_scan.py`` pass has registered the scans:
 4. ``apply``: write the grades as AMC tick overrides and draw a cross in the
    chosen box on a copy of the scan PDF, then re-run the grading pass on it.
 5. ``stamp-comments``: after that final pass, print each grader comment in the
-   margin of the student's feedback PDF (results/pdfs) and in the Moodle ZIP.
+   margin of the student's feedback PDF (results/pdfs) and in the Moodle ZIP,
+   and compress all feedback PDFs (page images re-encoded as JPEG).
 
 Run: .venv/bin/python scripts/open_answer_review.py <command> --help
 """
@@ -375,9 +376,12 @@ def apply(args: argparse.Namespace) -> None:
     out = fitz.open()
     for index in range(pdf.page_count):
         if index in crossed:
-            pix = pdf[index].get_pixmap(dpi=crossed[index], colorspace=fitz.csGRAY)
+            pix = pdf[index].get_pixmap(dpi=crossed[index], colorspace=fitz.csRGB)
             out.new_page(width=pdf[index].rect.width, height=pdf[index].rect.height)
-            out[-1].insert_image(out[-1].rect, pixmap=pix)
+            # Keep the scan in colour, stored as JPEG like the scanner's pages.
+            out[-1].insert_image(
+                out[-1].rect, stream=pix.tobytes("jpeg", jpg_quality=90)
+            )
         else:
             out.insert_pdf(pdf, from_page=index, to_page=index)
     out.save(args.out_scan, garbage=3, deflate=True)
@@ -409,8 +413,14 @@ def stamp_comments(args: argparse.Namespace) -> None:
         if g.get("comment", "").strip():
             comments.setdefault(g["copy"], []).append(g)
 
-    for copy, rows in comments.items():
+    # Every student's PDF is processed: comments are stamped where there are
+    # any, and AMC's lossless page images are re-encoded as JPEG (about 4x
+    # smaller, visually the same) so the Moodle ZIP stays a reasonable size.
+    for copy in sciper:
+        rows = comments.get(copy, [])
         pdf_path = args.results / "pdfs" / f"{sciper[copy]}.pdf"
+        if not pdf_path.exists():
+            continue
         original = pdf_path.read_bytes()
         digest = hashlib.sha256(original).hexdigest()
         if digest in done:  # already stamped by an earlier run
@@ -447,6 +457,9 @@ def stamp_comments(args: argparse.Namespace) -> None:
                     break
             else:
                 raise SystemExit(f"Comment too long for the margin: copy {copy}")
+        doc.rewrite_images(
+            quality=85, lossy=True, lossless=True, bitonal=False, color=True, gray=True
+        )
         stamped = doc.tobytes(garbage=3, deflate=True)
         pdf_path.write_bytes(stamped)
         replaced[digest] = stamped
@@ -473,7 +486,7 @@ def stamp_comments(args: argparse.Namespace) -> None:
         in done
     )
     print(
-        f"{len(replaced)} PDFs stamped now; {stamped_comments} comments in place "
+        f"{len(replaced)} PDFs processed now; {stamped_comments} comments in place "
         f"in {args.results / 'pdfs'} and {zip_path.name}"
     )
 
