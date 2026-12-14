@@ -20,7 +20,8 @@ LiGHT projects are **embedded in larger research programs** and divided into cle
 **Choose a project direction that interests you, then mention the relevant supervisor(s) or project(s) in your application.**
 
 <p class="supervisors-actions">
-<a href="https://docs.google.com/forms/d/e/1FAIpQLSffoBv88ySSKcnKKKnbSXKbifvn2dnkpQRlZ_S4rlDAk2Chsg/viewform" target="_blank" rel="noopener noreferrer">Apply to work with LiGHT</a>
+<a href="https://forms.gle/j2fbtR4SDMCxn1uW7" target="_blank">Apply to LiGHT as a student</a>
+<a href="https://docs.google.com/forms/d/e/1FAIpQLSffoBv88ySSKcnKKKnbSXKbifvn2dnkpQRlZ_S4rlDAk2Chsg/viewform" target="_blank" rel="noopener noreferrer">Application link for PhD and post-grad positions at LiGHT</a>
 <a href="https://www.light-laboratory.org/" target="_blank" rel="noopener noreferrer">Visit LiGHT's website</a>
 </p>
 
